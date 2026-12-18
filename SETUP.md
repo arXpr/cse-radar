@@ -42,13 +42,16 @@ Firebase Firestore
 2. **Create Project** → name it (e.g. "cse28-radar")
 3. **Add Web App** → copy the `firebaseConfig` object
 4. Paste it into `js/firebase-config.js`
-5. Also update `ADMIN_EMAILS` with your email
+5. Copy the Realtime Database URL into `databaseURL` when you create the database
+6. Copy the Google Analytics measurement ID (`G-...`) into `measurementId`
+7. Update `ADMIN_EMAILS` with the admin email addresses
 
 ## Step 2 — Enable Firebase Services
 
 ### Authentication
 - Firebase Console → Authentication → Get Started
 - Enable **Email/Password** provider
+- Enable **Anonymous** provider for silent public visitor presence
 - Create your admin account:
   - Authentication → Users → Add User
   - Email: your email (must match `ADMIN_EMAILS` in firebase-config.js)
@@ -58,6 +61,16 @@ Firebase Firestore
 - Firebase Console → Firestore Database → Create Database
 - Start in **Production mode**
 - Choose region: `asia-south1` (Mumbai) for low latency
+
+### Realtime Database
+- Firebase Console → Realtime Database → Create Database
+- Copy its URL into `databaseURL` in `js/firebase-config.js`
+- Use the rules in Step 4 below. Presence is only enabled when `databaseURL` is configured.
+
+### Analytics
+- Enable Google Analytics for the Firebase project and link a GA4 property
+- Copy the web data stream's measurement ID (`G-...`) into `measurementId` in `js/firebase-config.js`
+- Historical traffic and page-view reports are available in Google Analytics; the app does not store or display historical charts
 
 ## Step 3 — Firestore Security Rules
 
@@ -70,8 +83,12 @@ service cloud.firestore {
     // Anyone can read companies
     match /companies/{companyId} {
       allow read: if true;
-      // Only authenticated users can write (app checks admin email on top)
-      allow write: if request.auth != null;
+      // Only configured admins can write; anonymous users must never gain write access.
+      allow write: if request.auth != null
+        && request.auth.token.email in [
+          "aryapratikunofficial@gmail.com",
+          "aryapratikofficial@gmail.com"
+        ];
     }
     // Stores the public list of students recognized as TNP Heads.
     match /appConfig/{configId} {
@@ -88,7 +105,31 @@ service cloud.firestore {
 
 The app stores TNP Head designations in `appConfig/recognitions`. If your Firestore rules are already deployed, add the `appConfig` match above before saving designations in the app. Keep its email list in sync with `ADMIN_EMAILS` in `js/firebase-config.js`.
 
-## Step 4 — Deploy to GitHub Pages
+## Step 4 — Realtime Database Security Rules
+
+In Firebase Console → Realtime Database → Rules, paste:
+
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": "auth != null && auth.token.email != null && auth.token.email in ['aryapratikunofficial@gmail.com', 'aryapratikofficial@gmail.com']",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "$connectionId": {
+          ".validate": "newData.val() === true"
+        }
+      }
+    }
+  }
+}
+```
+
+Each browser creates its own connection record under its anonymous user ID. Firebase removes it on disconnect; browser tabs/devices are separate connections, so this is a live session count, not a count of unique people. Only the admin email allowlist can read the presence tree.
+
+## Step 5 — Deploy to GitHub Pages
 
 ```bash
 # 1. Create a new GitHub repo (e.g. cse28-radar)
@@ -104,7 +145,7 @@ git push -u origin main
 #    Save → site is live at https://YOUR_USERNAME.github.io/cse28-radar
 ```
 
-## Step 5 — Adding a Company (Admin Workflow)
+## Step 6 — Adding a Company (Admin Workflow)
 
 1. Open the site → click **Admin Login**
 2. Login with your Firebase admin email
@@ -116,7 +157,7 @@ git push -u origin main
    - Round names (e.g. "OA, Round 1, Round 2, HR")
 5. Save → company appears immediately
 
-## Step 6 — Adding Students to Rounds
+## Step 7 — Adding Students to Rounds
 
 1. Click any company → goes to detail page
 2. Click **Edit Rounds** to update eligible count

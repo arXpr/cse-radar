@@ -14,6 +14,8 @@ let roundModalWaiting = new Set();  // OA students tagged as waiting-list candid
 let tnpHeadEnrolls = new Set();
 let tnpHeadModalSelected = new Set();
 let tnpHeadsLoaded = false;
+let hasNavigated = false;
+let onlineCountRef = null;
 
 // ── INDEPENDENCE DAY THEME (TEMPORARY Aug 12-20) ───
 function initIndependenceTheme() {
@@ -167,6 +169,8 @@ function navigate(page) {
     renderCompanyList();
   }
   if (page === 'dashboard') renderDashboard();
+  if (hasNavigated) trackPageView(page);
+  hasNavigated = true;
 }
 
 document.querySelectorAll('.nav-link').forEach(link => {
@@ -181,15 +185,43 @@ auth.onAuthStateChanged(user => {
   currentUser  = user;
   currentAdmin = isAdmin(user);
 
-  $('auth-guest').classList.toggle('hidden', !!user);
-  $('auth-admin').classList.toggle('hidden', !user);
+  $('auth-guest').classList.toggle('hidden', currentAdmin);
+  $('auth-admin').classList.toggle('hidden', !currentAdmin);
   $('admin-controls').classList.toggle('hidden', !currentAdmin);
   $('admin-edit-controls').classList.toggle('hidden', !currentAdmin);
   $('tnp-head-admin-controls').classList.toggle('hidden', !currentAdmin);
+  updateOnlineCount();
 
   if (!tnpHeadsLoaded) loadTnpHeads();
   loadCompanies();
 });
+
+function updateOnlineCount() {
+  const badge = $('online-count');
+  const value = $('online-count-value');
+
+  if (onlineCountRef) {
+    onlineCountRef.off();
+    onlineCountRef = null;
+  }
+
+  const canReadPresence = currentAdmin && realtimeDb;
+  badge.classList.toggle('hidden', !canReadPresence);
+  if (!canReadPresence) return;
+
+  value.textContent = '…';
+  onlineCountRef = realtimeDb.ref('presence');
+  onlineCountRef.on('value', snapshot => {
+    let count = 0;
+    snapshot.forEach(userConnections => {
+      count += userConnections.numChildren();
+    });
+    value.textContent = count.toLocaleString();
+  }, error => {
+    value.textContent = 'Unavailable';
+    console.error('Realtime Database online count error:', error);
+  });
+}
 
 $('adminLoginBtn').addEventListener('click', () => openModal('modal-login'));
 $('cancelLoginBtn').addEventListener('click', () => closeModal('modal-login'));
@@ -1407,5 +1439,6 @@ function renderMyStatus(enroll) {
 }
 
 // ── INIT ────────────────────────────────────────────
+startPresenceTracking();
 initMyStatus();
 navigate('dashboard');

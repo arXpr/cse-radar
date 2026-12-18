@@ -2388,3 +2388,20 @@ body.independence-theme .btn-primary:hover {
   .stat-card { padding: 0.85rem; }
   .stat-label { font-size: 0.68rem; }
 }
+
+.online-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.online-count-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #8fb7a4;
+}
