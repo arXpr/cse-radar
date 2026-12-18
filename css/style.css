@@ -2291,3 +2291,100 @@ body.independence-theme .btn-primary:hover {
     transform: translate(var(--dx), var(--dy)) scale(0);
   }
 }
+
+/* Keep the navigation and page controls usable on tablets and phones. */
+@media (max-width: 1050px) {
+  .navbar {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    padding: 0.55rem 1rem 0;
+  }
+
+  .nav-brand { order: 1; }
+
+  .nav-auth {
+    order: 2;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .nav-links {
+    order: 3;
+    flex: 0 0 100%;
+    min-width: 0;
+    max-width: 100%;
+    gap: 0.2rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-link {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 38px;
+    padding: 7px 11px;
+    white-space: nowrap;
+  }
+
+  .section-header { min-width: 0; }
+  .section-header h2 { min-width: 0; }
+
+  .search-input-wrapper { min-width: 0; }
+  .search-input-wrapper input { min-width: 0; }
+}
+
+@media (max-width: 600px) {
+  main { width: 100%; }
+
+  .navbar { gap: 0.35rem 0.6rem; }
+  .nav-brand { font-size: 0.98rem; }
+  .nav-auth { gap: 0.4rem; }
+  .nav-auth .btn-ghost { min-height: 38px; }
+  .nav-links { gap: 0.15rem; }
+  .nav-link { min-height: 40px; padding: 7px 10px; }
+
+  .section-header { gap: 0.55rem; }
+  .section-header h2 { font-size: 1.05rem; line-height: 1.35; }
+  .section-pill { max-width: 100%; }
+
+  .search-input-wrapper {
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: none;
+  }
+
+  .search-input-wrapper input,
+  .search-input-wrapper .btn-primary {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .sample-enrolls { align-items: flex-start; }
+  .sample-chip { min-height: 36px; }
+
+  .leaderboard-controls { justify-content: flex-start; }
+  .leaderboard-controls .input-select { min-width: 0; }
+
+  .sgpa-enroll-wrap .btn-primary { min-height: 44px; }
+
+  .round-name { flex-wrap: wrap; }
+  .round-header > .btn-ghost { flex-shrink: 0; }
+}
+
+@media (max-width: 380px) {
+  main { padding-right: 0.65rem; padding-left: 0.65rem; }
+  .navbar { padding-right: 0.65rem; padding-left: 0.65rem; }
+  .nav-brand { font-size: 0.9rem; }
+  .nav-auth { gap: 0.25rem; }
+  .nav-auth .btn-ghost { padding: 5px 6px; font-size: 0.72rem; }
+  .nav-link { padding-right: 8px; padding-left: 8px; font-size: 0.76rem; }
+  .stat-card { padding: 0.85rem; }
+  .stat-label { font-size: 0.68rem; }
+}
